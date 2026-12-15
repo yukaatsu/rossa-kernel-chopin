@@ -2,7 +2,7 @@
 ## osm0sis @ xda-developers
 
 properties() { '
-kernel.string=Rossa Gaming Kernel 4.19 (chopin / Infinity-X 4.3)
+kernel.string=Rossa Kernel 4.19 (chopin)
 do.devicecheck=1
 do.modules=0
 do.systemless=1

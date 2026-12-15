@@ -11,6 +11,8 @@ KERNEL_NAME="${KERNEL_NAME:--Rossa}"
 
 CFG="$OUT_DIR/.config"
 SC="$KERNEL_DIR/scripts/config"
+chmod +x "$SC" 2>/dev/null || true
+run_sc() { bash "$SC" --file "$CFG" "$@"; }
 
 if [ ! -f "$CFG" ]; then
   echo "ERROR: $CFG not found. Run defconfig first." >&2
@@ -26,13 +28,13 @@ kconfig_exists() {
 }
 
 echo "=== [1/5] Set Localversion: $KERNEL_NAME ==="
-"$SC" --file "$CFG" --set-str LOCALVERSION "$KERNEL_NAME"
-"$SC" --file "$CFG" --disable LOCALVERSION_AUTO
+run_sc --set-str LOCALVERSION "$KERNEL_NAME"
+run_sc --disable LOCALVERSION_AUTO
 
 echo "=== [2/5] Enable Required & Performance Symbols ==="
 for sym in $ENABLE_REQUIRED $ENABLE_PERF; do
   if kconfig_exists "$sym"; then
-    "$SC" --file "$CFG" --enable "$sym"
+    run_sc --enable "$sym"
     echo "  [ON ] $sym"
   else
     echo "  [SKIP - tidak ada di Kconfig source] $sym"
@@ -42,53 +44,53 @@ done
 echo "=== [3/5] Disable Debug & Tracer Overhead ==="
 for sym in $DISABLE_OVERHEAD; do
   if kconfig_exists "$sym"; then
-    "$SC" --file "$CFG" --disable "$sym"
+    run_sc --disable "$sym"
     echo "  [OFF] $sym"
   fi
 done
 
 echo "=== [4/5] Configure Timer HZ=$HZ_RATE & LTO=$LTO_MODE ==="
-"$SC" --file "$CFG" --disable HZ_100 --disable HZ_250 --disable HZ_300 --disable HZ_1000
+run_sc --disable HZ_100 --disable HZ_250 --disable HZ_300 --disable HZ_1000
 case "$HZ_RATE" in
-  250)  "$SC" --file "$CFG" --enable HZ_250 ;;
-  300)  "$SC" --file "$CFG" --enable HZ_300 ;;
-  1000) "$SC" --file "$CFG" --enable HZ_1000 ;;
-  *)    "$SC" --file "$CFG" --enable HZ_300 ;;
+  250)  run_sc --enable HZ_250 ;;
+  300)  run_sc --enable HZ_300 ;;
+  1000) run_sc --enable HZ_1000 ;;
+  *)    run_sc --enable HZ_300 ;;
 esac
 
 case "$LTO_MODE" in
   thin)
     if kconfig_exists CONFIG_LTO_CLANG; then
-      "$SC" --file "$CFG" --enable LTO --enable LTO_CLANG
-      kconfig_exists CONFIG_THINLTO && "$SC" --file "$CFG" --enable THINLTO
-      kconfig_exists CONFIG_LTO_CLANG_THIN && "$SC" --file "$CFG" --enable LTO_CLANG_THIN
+      run_sc --enable LTO --enable LTO_CLANG
+      kconfig_exists CONFIG_THINLTO && run_sc --enable THINLTO
+      kconfig_exists CONFIG_LTO_CLANG_THIN && run_sc --enable LTO_CLANG_THIN
     fi
     ;;
   full)
     if kconfig_exists CONFIG_LTO_CLANG; then
-      "$SC" --file "$CFG" --enable LTO --enable LTO_CLANG
-      kconfig_exists CONFIG_THINLTO && "$SC" --file "$CFG" --disable THINLTO
-      kconfig_exists CONFIG_LTO_CLANG_FULL && "$SC" --file "$CFG" --enable LTO_CLANG_FULL
+      run_sc --enable LTO --enable LTO_CLANG
+      kconfig_exists CONFIG_THINLTO && run_sc --disable THINLTO
+      kconfig_exists CONFIG_LTO_CLANG_FULL && run_sc --enable LTO_CLANG_FULL
     fi
     ;;
   none)
-    "$SC" --file "$CFG" --disable LTO --disable LTO_CLANG --disable THINLTO
-    kconfig_exists CONFIG_LTO_NONE && "$SC" --file "$CFG" --enable LTO_NONE
+    run_sc --disable LTO --disable LTO_CLANG --disable THINLTO
+    kconfig_exists CONFIG_LTO_NONE && run_sc --enable LTO_NONE
     ;;
 esac
 
 echo "=== [5/5] Pick Best Available Default TCP Congestion ==="
 if kconfig_exists CONFIG_TCP_CONG_BBR3; then
-  "$SC" --file "$CFG" --enable DEFAULT_BBR3 --set-str DEFAULT_TCP_CONG "bbr3"
+  run_sc --enable DEFAULT_BBR3 --set-str DEFAULT_TCP_CONG "bbr3"
   echo "  [TCP] default = bbr3"
 elif kconfig_exists CONFIG_TCP_CONG_BBR2; then
-  "$SC" --file "$CFG" --enable DEFAULT_BBR2 --set-str DEFAULT_TCP_CONG "bbr2"
+  run_sc --enable DEFAULT_BBR2 --set-str DEFAULT_TCP_CONG "bbr2"
   echo "  [TCP] default = bbr2"
 elif kconfig_exists CONFIG_TCP_CONG_BBR; then
-  "$SC" --file "$CFG" --enable DEFAULT_BBR --set-str DEFAULT_TCP_CONG "bbr"
+  run_sc --enable DEFAULT_BBR --set-str DEFAULT_TCP_CONG "bbr"
   echo "  [TCP] default = bbr"
 elif kconfig_exists CONFIG_TCP_CONG_WESTWOOD; then
-  "$SC" --file "$CFG" --enable DEFAULT_WESTWOOD --set-str DEFAULT_TCP_CONG "westwood"
+  run_sc --enable DEFAULT_WESTWOOD --set-str DEFAULT_TCP_CONG "westwood"
   echo "  [TCP] default = westwood"
 fi
 

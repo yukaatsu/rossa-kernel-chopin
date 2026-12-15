@@ -1,4 +1,4 @@
-name: Build Rossa Gaming Kernel 4.19
+name: Build Rossa Kernel 4.19
 
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ on:
 
 jobs:
   build:
-    name: Compile Rossa 4.19 Gaming Kernel
+    name: Compile Rossa Kernel 4.19
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
@@ -89,6 +89,7 @@ jobs:
         run: |
           git clone --depth=1 --single-branch -b "${{ inputs.kernel_branch }}" \
             "${{ inputs.kernel_repo }}" kernel_src
+          find kernel_src/scripts -type f \( -name "*.sh" -o -name "*.pl" -o -name "*.py" -o -name "config" -o -name "setlocalversion" -o -name "mkcompile_h" -o -name "link-vmlinux.sh" -o -name "clang-version.sh" -o -name "ld-version.sh" \) -exec chmod +x {} + 2>/dev/null || true
           head -n 6 kernel_src/Makefile
 
       - name: 6. Integrate SukiSU-Ultra (Optional)

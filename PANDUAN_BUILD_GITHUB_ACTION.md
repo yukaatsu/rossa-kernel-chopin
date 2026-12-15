@@ -1,4 +1,4 @@
-# Panduan Persiapan & Build Rossa Gaming Kernel 4.19 via GitHub Actions
+# Panduan Persiapan & Build Rossa Kernel 4.19 via GitHub Actions
 
 > **Status:** Tahap Persiapan (HP **belum disentuh / belum di-flash**).  
 > **Target ROM:** `Project Infinity-X 4.3 Vanilla` (Android 17 / Linux `4.19.325`) untuk Poco X3 GT (`chopin`).
@@ -43,7 +43,7 @@ Dari hasil pengecekan langsung ke GitHub publik per 15 Desember 2026:
 2. **Upload Isi Folder `10_Custom_Kernel_419/` ke Repo Tersebut:**
    - Pastikan struktur root repo di GitHub berisi `.github/workflows/build-chopin-419.yml`, `configs/`, `scripts/`, `anykernel/`, dan `reference/` (total ukuran hanya ~400 KB!).
 3. **Jalankan Build di Browser:**
-   - Buka tab **Actions** -> pilih **Build Rossa Gaming Kernel 4.19** -> klik **Run workflow**.
+   - Buka tab **Actions** -> pilih **Build Rossa Kernel 4.19** -> klik **Run workflow**.
    - Pilih parameter:
      - `kernel_repo`: biarkan default (`Hwhmi/android-mt6891-4.19`) **atau** ganti ke repo `Evergarden 4.19` jika kamu punya link-nya.
      - `hz_rate`: **`300`** (sweet spot responsif + adem untuk PUBGM Flash).
