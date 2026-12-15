@@ -76,14 +76,24 @@ jobs:
             flex git libelf-dev libssl-dev lld python3 unzip xz-utils zip zstd \
             gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: 4. Download AOSP Clang 20 (r547379)
+      - name: 4a. Cache AOSP Clang 20 (r547379)
+        id: cache-clang
+        uses: actions/cache@v4
+        with:
+          path: ~/clang
+          key: aosp-clang-r547379-v1
+
+      - name: 4b. Download AOSP Clang 20 (r547379)
+        if: steps.cache-clang.outputs.cache-hit != 'true'
         run: |
           mkdir -p "$HOME/clang"
           curl -fL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r547379.tar.gz" \
             -o "$HOME/clang.tar.gz"
           tar -xzf "$HOME/clang.tar.gz" -C "$HOME/clang"
           rm -f "$HOME/clang.tar.gz"
-          "$HOME/clang/bin/clang" --version
+
+      - name: 4c. Verify Clang Version
+        run: "$HOME/clang/bin/clang" --version
 
       - name: 5. Clone Kernel Source
         run: |
