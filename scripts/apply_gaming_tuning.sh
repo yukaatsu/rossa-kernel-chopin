@@ -7,7 +7,7 @@ CONF_FILE="${3:?Missing conf_file}"
 
 HZ_RATE="${HZ_RATE:-300}"
 LTO_MODE="${LTO_MODE:-thin}"
-KERNEL_NAME="${KERNEL_NAME:--ChopinGaming}"
+KERNEL_NAME="${KERNEL_NAME:--Rossa}"
 
 CFG="$OUT_DIR/.config"
 SC="$KERNEL_DIR/scripts/config"

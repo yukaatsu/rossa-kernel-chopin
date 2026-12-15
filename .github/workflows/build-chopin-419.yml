@@ -1,4 +1,4 @@
-name: Build Chopin Gaming Kernel 4.19
+name: Build Rossa Gaming Kernel 4.19
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ on:
       kernel_name:
         description: "Localversion suffix kernel"
         required: true
-        default: "-ChopinGaming-v1.0"
+        default: "-Rossa-v1.0"
         type: string
       hz_rate:
         description: "Timer interrupt rate (HZ)"
@@ -54,7 +54,7 @@ on:
 
 jobs:
   build:
-    name: Compile Chopin 4.19 Gaming Kernel
+    name: Compile Rossa 4.19 Gaming Kernel
     runs-on: ubuntu-24.04
     timeout-minutes: 90
 
@@ -137,8 +137,8 @@ jobs:
           export PATH="$HOME/clang/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
-          export KBUILD_BUILD_USER="chopin"
-          export KBUILD_BUILD_HOST="gaming-build"
+          export KBUILD_BUILD_USER="rossa"
+          export KBUILD_BUILD_HOST="chopin"
           MAKE_ARGS=(
             -j"$(nproc)"
             O=out
@@ -196,13 +196,13 @@ jobs:
           fi
 
           cp kernel_src/out/.config release_out/final.config
-          BUILD_TAG="ChopinGaming-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO-$(date +%Y%m%d)"
+          BUILD_TAG="Rossa-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO-$(date +%Y%m%d)"
           (cd AnyKernel3 && zip -r9 "../release_out/${BUILD_TAG}-AnyKernel3.zip" . -x "*.git*")
           ls -lh release_out/
 
       - name: 10. Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: chopin-gaming-kernel-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO
+          name: rossa-kernel-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO
           path: release_out/*
           retention-days: 30

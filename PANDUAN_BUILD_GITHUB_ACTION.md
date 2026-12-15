@@ -1,4 +1,4 @@
-# Panduan Persiapan & Build Custom Kernel Gaming 4.19 via GitHub Actions
+# Panduan Persiapan & Build Rossa Gaming Kernel 4.19 via GitHub Actions
 
 > **Status:** Tahap Persiapan (HP **belum disentuh / belum di-flash**).  
 > **Target ROM:** `Project Infinity-X 4.3 Vanilla` (Android 17 / Linux `4.19.325`) untuk Poco X3 GT (`chopin`).
@@ -38,12 +38,12 @@ Dari hasil pengecekan langsung ke GitHub publik per 15 Desember 2026:
 > **Catatan:** Jangan jalankan `git push` atau flash apa pun dulu sebelum backup HP selesai. Bagian ini panduan untuk saat kamu siap menjalankan build di GitHub.
 
 1. **Buat Repository Baru di GitHub:**
-   - Login ke [github.com](https://github.com) -> klik **New Repository** (misal nama: `chopin-gaming-kernel-419`).
+   - Login ke [github.com](https://github.com) -> repo aktif: **`yukaatsu/rossa-kernel-chopin`**.
    - Pilih **Public** (gratis unlimited menit GitHub Actions) atau **Private** (gratis 2.000 menit/bulan).
 2. **Upload Isi Folder `10_Custom_Kernel_419/` ke Repo Tersebut:**
    - Pastikan struktur root repo di GitHub berisi `.github/workflows/build-chopin-419.yml`, `configs/`, `scripts/`, `anykernel/`, dan `reference/` (total ukuran hanya ~400 KB!).
 3. **Jalankan Build di Browser:**
-   - Buka tab **Actions** -> pilih **Build Chopin Gaming Kernel 4.19** -> klik **Run workflow**.
+   - Buka tab **Actions** -> pilih **Build Rossa Gaming Kernel 4.19** -> klik **Run workflow**.
    - Pilih parameter:
      - `kernel_repo`: biarkan default (`Hwhmi/android-mt6891-4.19`) **atau** ganti ke repo `Evergarden 4.19` jika kamu punya link-nya.
      - `hz_rate`: **`300`** (sweet spot responsif + adem untuk PUBGM Flash).
@@ -51,9 +51,9 @@ Dari hasil pengecekan langsung ke GitHub publik per 15 Desember 2026:
      - `use_sukisu`: **`true`**
      - `use_stock_dtb`: **`true`** (pakai DTB 4.19 asli Infinity-X 4.3 agar aman dengan `dtbo` bawaan ROM).
 4. **Download Hasil Build:**
-   - Setelah centang hijau, download Artifact **`chopin-gaming-kernel-4.19-...`** yang berisi:
-     - `ChopinGaming-4.19-...-AnyKernel3.zip` (siap flash di Recovery)
-     - `Image.gz` + `dtb` (untuk dibungkus jadi `test_boot_gaming.img` via `scripts/make_test_boot.sh`)
+   - Setelah centang hijau, download Artifact **`rossa-kernel-4.19-...`** yang berisi:
+     - `Rossa-4.19-...-AnyKernel3.zip` (siap flash di Recovery)
+     - `Image.gz` + `dtb` (untuk dibungkus jadi `test_boot_rossa.img` via `scripts/make_test_boot.sh`)
      - `final.config` (untuk audit config final sebelum diuji)
 
 ---
@@ -63,4 +63,4 @@ Dari hasil pengecekan langsung ke GitHub publik per 15 Desember 2026:
 1. **Backup seluruh data HP dulu** (SwiftBackup, foto/video, chat, file penting).
 2. **Install dulu ROM `Project Infinity-X 4.3 Vanilla` + `NikGapps Core 17`** menggunakan **`08_Boot_Recovery_Images/boot-infinity-4.3-stock-4.19.img`** dan **kernel bawaan `Evergarden 4.19.325`** sebagai *baseline* stabil.
 3. Tes **PUBGM Flash + 12 modul Chopin** di `Evergarden 4.19.325` dulu.
-4. **Baru uji kernel custom hasil GitHub Actions** secara aman lewat **`fastboot boot test_boot_gaming.img`** (jalan sementara di RAM — kalau gagal boot, cukup tahan Power untuk restart dan HP otomatis kembali ke kernel `Evergarden` asli).
+4. **Baru uji kernel custom hasil GitHub Actions** secara aman lewat **`fastboot boot test_boot_rossa.img`** (jalan sementara di RAM — kalau gagal boot, cukup tahan Power untuk restart dan HP otomatis kembali ke kernel `Evergarden` asli).

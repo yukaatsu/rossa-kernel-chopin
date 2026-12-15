@@ -12,7 +12,7 @@ ROOT_DIR="$(cd "$PROJECT_DIR/.." && pwd)"
 STOCK_BOOT="$ROOT_DIR/08_Boot_Recovery_Images/boot-infinity-4.3-stock-4.19.img"
 IMAGE_GZ="${1:?Usage: $0 <path-ke-Image.gz-hasil-github> [path-ke-dtb-opsional]}"
 CUSTOM_DTB="${2:-$PROJECT_DIR/reference/dtb_evergarden_4.19.dtb}"
-OUT_BOOT="$PROJECT_DIR/out_local/test_boot_gaming.img"
+OUT_BOOT="$PROJECT_DIR/out_local/test_boot_rossa.img"
 
 if ! command -v magiskboot >/dev/null 2>&1; then
   echo "ERROR: 'magiskboot' tidak ditemukan di PATH macOS."
