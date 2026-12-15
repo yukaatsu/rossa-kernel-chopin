@@ -93,7 +93,8 @@ jobs:
           rm -f "$HOME/clang.tar.gz"
 
       - name: 4c. Verify Clang Version
-        run: "$HOME/clang/bin/clang" --version
+        run: |
+          "$HOME/clang/bin/clang" --version
 
       - name: 5. Clone Kernel Source
         run: |
