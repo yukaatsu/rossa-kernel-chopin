@@ -49,6 +49,11 @@ for sym in $DISABLE_OVERHEAD; do
   fi
 done
 
+if [ ! -f "$KERNEL_DIR/include/linux/susfs.h" ] && kconfig_exists CONFIG_KSU_SUSFS; then
+  run_sc --disable KSU_SUSFS
+  echo "  [OFF - include/linux/susfs.h tidak ada di source] CONFIG_KSU_SUSFS"
+fi
+
 echo "=== [4/5] Configure Timer HZ=$HZ_RATE & LTO=$LTO_MODE ==="
 run_sc --disable HZ_100 --disable HZ_250 --disable HZ_300 --disable HZ_1000
 case "$HZ_RATE" in

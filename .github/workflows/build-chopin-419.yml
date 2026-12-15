@@ -103,12 +103,12 @@ jobs:
           find kernel_src/scripts -type f \( -name "*.sh" -o -name "*.pl" -o -name "*.py" -o -name "config" -o -name "setlocalversion" -o -name "mkcompile_h" -o -name "link-vmlinux.sh" -o -name "clang-version.sh" -o -name "ld-version.sh" \) -exec chmod +x {} + 2>/dev/null || true
           head -n 6 kernel_src/Makefile
 
-      - name: 6. Integrate SukiSU-Ultra (Optional)
+      - name: 6. Integrate SukiSU-Nova (builtin branch for Linux 4.19)
         if: ${{ inputs.use_sukisu }}
         working-directory: kernel_src
         run: |
           rm -rf drivers/kernelsu KernelSU
-          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/builtin/kernel/setup.sh" | bash -s builtin
 
       - name: 7. Configure Defconfig & Apply Chopin Gaming Tuning
         env:
