@@ -1,0 +1,6 @@
+# Ignore hasil build sementara & file besar lokal
+out_local/
+*.img
+*.zip
+*.tar.gz
+.DS_Store

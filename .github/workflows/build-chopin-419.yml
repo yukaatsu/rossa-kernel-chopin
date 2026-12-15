@@ -1,0 +1,208 @@
+name: Build Chopin Gaming Kernel 4.19
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_repo:
+        description: "URL repo source kernel Linux 4.19 untuk chopin (ganti ke repo Evergarden jika tersedia)"
+        required: true
+        default: "https://github.com/Hwhmi/android-mt6891-4.19.git"
+        type: string
+      kernel_branch:
+        description: "Nama branch source kernel"
+        required: true
+        default: "chopin-4.19"
+        type: string
+      defconfig:
+        description: "Nama defconfig di arch/arm64/configs/"
+        required: true
+        default: "chopin_defconfig"
+        type: string
+      kernel_name:
+        description: "Localversion suffix kernel"
+        required: true
+        default: "-ChopinGaming-v1.0"
+        type: string
+      hz_rate:
+        description: "Timer interrupt rate (HZ)"
+        required: true
+        default: "300"
+        type: choice
+        options:
+          - "300"
+          - "250"
+          - "1000"
+      lto_mode:
+        description: "Mode Clang LTO (thin = cepat & optimal, full = maksimal, none = debug cepat)"
+        required: true
+        default: "thin"
+        type: choice
+        options:
+          - "thin"
+          - "full"
+          - "none"
+      use_sukisu:
+        description: "Integrasikan SukiSU-Ultra terbaru"
+        required: true
+        default: true
+        type: boolean
+      use_stock_dtb:
+        description: "Gunakan DTB 4.19 asli Infinity-X 4.3 (aman untuk DTBO 4.19 bawaan ROM)"
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  build:
+    name: Compile Chopin 4.19 Gaming Kernel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: 1. Checkout Builder Repo
+        uses: actions/checkout@v4
+
+      - name: 2. Free Runner Disk Space
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h
+
+      - name: 3. Install Build Dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache cpio curl device-tree-compiler \
+            flex git libelf-dev libssl-dev lld python3 unzip xz-utils zip zstd \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
+
+      - name: 4. Download AOSP Clang 20 (r547379)
+        run: |
+          mkdir -p "$HOME/clang"
+          curl -fL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r547379.tar.gz" \
+            -o "$HOME/clang.tar.gz"
+          tar -xzf "$HOME/clang.tar.gz" -C "$HOME/clang"
+          rm -f "$HOME/clang.tar.gz"
+          "$HOME/clang/bin/clang" --version
+
+      - name: 5. Clone Kernel Source
+        run: |
+          git clone --depth=1 --single-branch -b "${{ inputs.kernel_branch }}" \
+            "${{ inputs.kernel_repo }}" kernel_src
+          head -n 6 kernel_src/Makefile
+
+      - name: 6. Integrate SukiSU-Ultra (Optional)
+        if: ${{ inputs.use_sukisu }}
+        working-directory: kernel_src
+        run: |
+          rm -rf drivers/kernelsu KernelSU
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/main/kernel/setup.sh" | bash -s main
+
+      - name: 7. Configure Defconfig & Apply Chopin Gaming Tuning
+        env:
+          HZ_RATE: ${{ inputs.hz_rate }}
+          LTO_MODE: ${{ inputs.lto_mode }}
+          KERNEL_NAME: ${{ inputs.kernel_name }}
+        run: |
+          export PATH="$HOME/clang/bin:$PATH"
+          export ARCH=arm64
+          export SUBARCH=arm64
+          MAKE_ARGS=(
+            O=out
+            ARCH=arm64
+            CC=clang
+            LD=ld.lld
+            AR=llvm-ar
+            NM=llvm-nm
+            OBJCOPY=llvm-objcopy
+            OBJDUMP=llvm-objdump
+            STRIP=llvm-strip
+            HOSTCC=clang
+            HOSTCXX=clang++
+            CROSS_COMPILE=aarch64-linux-gnu-
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            LLVM=1
+            LLVM_IAS=1
+          )
+          make -C kernel_src "${MAKE_ARGS[@]}" "${{ inputs.defconfig }}"
+          chmod +x scripts/apply_gaming_tuning.sh
+          ./scripts/apply_gaming_tuning.sh kernel_src kernel_src/out configs/chopin_gaming.conf
+          make -C kernel_src "${MAKE_ARGS[@]}" olddefconfig
+
+          echo "=== VERIFIKASI CONFIG FINAL ==="
+          grep -E "^CONFIG_(LOCALVERSION|HZ_|LTO|THINLTO|SCHED_DEBUG|SCHEDSTATS|MTK_SCHED_TRACERS|TCP_CONG|DEFAULT_TCP_CONG|KSU|SUSFS|BPF_LSM|F2FS_FS|EROFS_FS|TOUCHSCREEN_NT36|TOUCHSCREEN_XIAOMI|MTK_GPU_VERSION|MTK_FPSGO_V3)=" kernel_src/out/.config || true
+
+      - name: 8. Compile Kernel Image & DTB
+        run: |
+          export PATH="$HOME/clang/bin:$PATH"
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export KBUILD_BUILD_USER="chopin"
+          export KBUILD_BUILD_HOST="gaming-build"
+          MAKE_ARGS=(
+            -j"$(nproc)"
+            O=out
+            ARCH=arm64
+            CC=clang
+            LD=ld.lld
+            AR=llvm-ar
+            NM=llvm-nm
+            OBJCOPY=llvm-objcopy
+            OBJDUMP=llvm-objdump
+            STRIP=llvm-strip
+            HOSTCC=clang
+            HOSTCXX=clang++
+            CROSS_COMPILE=aarch64-linux-gnu-
+            CROSS_COMPILE_ARM32=arm-linux-gnueabi-
+            LLVM=1
+            LLVM_IAS=1
+          )
+          make -C kernel_src "${MAKE_ARGS[@]}" Image.gz dtbs
+          ls -lh kernel_src/out/arch/arm64/boot/
+
+      - name: 9. Package AnyKernel3 Zip & Raw Artifacts
+        run: |
+          mkdir -p release_out
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
+          rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/anykernel.sh
+          cp anykernel/anykernel.sh AnyKernel3/anykernel.sh
+
+          if [ -f kernel_src/out/arch/arm64/boot/Image.gz ]; then
+            cp kernel_src/out/arch/arm64/boot/Image.gz AnyKernel3/Image.gz
+            cp kernel_src/out/arch/arm64/boot/Image.gz release_out/Image.gz
+          elif [ -f kernel_src/out/arch/arm64/boot/Image ]; then
+            gzip -9 -c kernel_src/out/arch/arm64/boot/Image > AnyKernel3/Image.gz
+            cp AnyKernel3/Image.gz release_out/Image.gz
+          else
+            echo "ERROR: Compiled kernel Image not found!" >&2
+            exit 1
+          fi
+
+          if [ "${{ inputs.use_stock_dtb }}" = "true" ] && [ -f reference/dtb_evergarden_4.19.dtb ]; then
+            echo "Using verified stock Infinity-X 4.3 DTB (4.19)"
+            cp reference/dtb_evergarden_4.19.dtb AnyKernel3/dtb
+            cp reference/dtb_evergarden_4.19.dtb release_out/dtb
+          else
+            FOUND_DTB=$(find kernel_src/out/arch/arm64/boot/dts/mediatek -name "*mt6893*.dtb" -o -name "*chopin*.dtb" | head -n 1 || true)
+            if [ -n "$FOUND_DTB" ]; then
+              echo "Using freshly compiled DTB: $FOUND_DTB"
+              cp "$FOUND_DTB" AnyKernel3/dtb
+              cp "$FOUND_DTB" release_out/dtb
+            else
+              echo "WARNING: No compiled DTB found, falling back to reference DTB"
+              cp reference/dtb_evergarden_4.19.dtb AnyKernel3/dtb
+              cp reference/dtb_evergarden_4.19.dtb release_out/dtb
+            fi
+          fi
+
+          cp kernel_src/out/.config release_out/final.config
+          BUILD_TAG="ChopinGaming-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO-$(date +%Y%m%d)"
+          (cd AnyKernel3 && zip -r9 "../release_out/${BUILD_TAG}-AnyKernel3.zip" . -x "*.git*")
+          ls -lh release_out/
+
+      - name: 10. Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: chopin-gaming-kernel-4.19-${{ inputs.hz_rate }}Hz-${{ inputs.lto_mode }}LTO
+          path: release_out/*
+          retention-days: 30
